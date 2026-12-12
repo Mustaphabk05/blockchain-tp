@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockchain et Bitcoin · simulation du TP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#070B10;--panel:#0F1B26;--term:#0B141C;--line:#1F4250;--txt:#E6EDF3;--soft:#A3B6C6;--mute:#7392A6;--green:#3DF5A6;--cyan:#4CC9F0;--red:#FF5C7A;--redtxt:#FF8FA3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html{background:#070B10}body{margin:0;min-height:100vh;background:linear-gradient(160deg,#070B10 0%,#0D1822 100%);color:var(--txt);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.mono,code,input.mono,textarea{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{font-variant-ligatures:none}
+a{color:var(--cyan)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{padding:64px 0 32px;border-bottom:1px solid var(--line)}
+.prompt{color:var(--green);font-weight:600;font-size:15px}
+h1{font:700 clamp(36px,6vw,60px)/1.05 "Space Grotesk",Arial,sans-serif;margin:12px 0 16px;letter-spacing:-1px}
+h1 span{color:var(--green)}
+.lead{color:var(--soft);font-size:18px;max-width:760px;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+nav a{font:600 13px "JetBrains Mono",monospace;color:var(--green);text-decoration:none;border:1px solid var(--line);background:var(--term);padding:6px 12px;border-radius:6px}
+nav a:hover{border-color:var(--green)}
+section{padding:48px 0 8px}
+.eyebrow{font:600 13px "JetBrains Mono",monospace;color:var(--green);letter-spacing:1px}
+h2{font:700 30px/1.15 "Space Grotesk",Arial,sans-serif;margin:6px 0 8px}
+.intro{color:var(--soft);margin:0 0 20px;max-width:800px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:16px}
+label{display:block;font:600 13px "JetBrains Mono",monospace;color:var(--mute);margin:0 0 6px}
+input,select,textarea{width:100%;background:var(--term);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.row{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:16px}
+.out{font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--term);border:1px solid var(--line);border-radius:8px;padding:12px 14px;word-break:break-all;color:var(--soft);margin-bottom:12px}
+.out b{color:var(--green);font-weight:600}
+.k{font:600 12px "JetBrains Mono",monospace;color:var(--mute);margin-bottom:4px}
+button{font:600 14px Inter,Arial,sans-serif;color:#07120E;background:var(--green);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+button.alt{background:transparent;color:var(--cyan);border:1px solid var(--cyan)}
+button:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-weight:600;margin-top:12px}
+.ok{color:var(--green)}.bad{color:var(--redtxt)}.run{color:var(--cyan)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font:14px "JetBrains Mono",monospace;margin-top:12px}
+th{color:var(--green);text-align:left;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px dashed var(--line);color:var(--soft)}
+.chain{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.blk{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.blk.ok{border-color:var(--green)}.blk.bad{border-color:var(--red);background:#1C1119}.blk.run{border-color:var(--cyan)}
+.blk .top{display:flex;justify-content:space-between;align-items:center}
+.blk .top strong{font:700 18px "Space Grotesk",Arial,sans-serif}
+.tag{font:600 12px "JetBrains Mono",monospace;padding:2px 8px;border-radius:5px;border:1px solid var(--line);color:var(--mute)}
+.ok .tag{color:var(--green);border-color:var(--green)}.bad .tag{color:var(--redtxt);border-color:var(--red)}.run .tag{color:var(--cyan);border-color:var(--cyan)}
+.blk textarea{min-height:60px;resize:vertical;font-size:14px}
+.small{font:13px "JetBrains Mono",monospace;color:var(--soft);word-break:break-all}
+.small b{color:var(--green)}.bad .small b{color:var(--redtxt)}
+.blk button{padding:8px 12px;font-size:13px}
+footer{margin-top:56px;padding:28px 0 48px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<p class="prompt mono">$ ./blockchain --simulation</p>
+<h1>Blockchain et <span>Bitcoin</span> : simulation du TP</h1>
+<p class="lead">Les fonctions de l’article « Introduction à la blockchain », recalculées en direct dans votre navigateur avec un vrai SHA-256. Modifiez les valeurs : tout se recalcule.</p>
+<nav>
+<a href="#sha">1 · SHA-256</a><a href="#nonce">2 · nonce</a><a href="#pow">3 · preuve de travail</a><a href="#cible">4 · cible</a><a href="#bloc">5 · en-tête</a><a href="#chaine">6 · mini-chaîne</a><a href="#code">code source</a>
+</nav>
+</div></header>
+
+<main class="wrap">
+<section id="sha">
+<p class="eyebrow">01 · SECTION 3.4</p>
+<h2>L’empreinte SHA-256</h2>
+<p class="intro">Une fonction de hachage transforme un message en une empreinte de 256 bits. Changez une seule lettre : l’empreinte n’a plus rien à voir.</p>
+<div class="card">
+<label for="shaIn">message</label>
+<input id="shaIn" class="mono" value="hello world">
+<div style="height:14px"></div>
+<div class="k">message en hexa</div><div class="out" id="shaHex"></div>
+<div class="k">hash(message) · 64 caractères hexa = 256 bits</div><div class="out" id="shaOut"></div>
+</div>
+</section>
+
+<section id="nonce">
+<p class="eyebrow">02 · SECTION 3.5</p>
+<h2>Le nonce en Little-Endian</h2>
+<p class="intro">Le nonce est un nombre de 32 bits collé au message. Il est écrit octet de poids faible d’abord : 1000 = 0x03E8 s’écrit e8 03 00 00.</p>
+<div class="card">
+<div class="row">
+<div><label for="nMsg">message</label><input id="nMsg" class="mono" value="hello world"></div>
+<div><label for="nVal">nonce</label><input id="nVal" class="mono" type="number" min="0" max="4294967295" value="1000"></div>
+</div>
+<div class="k">numberToInt32LE(nonce)</div><div class="out" id="nLE"></div>
+<div class="k">hash(message + nonce)</div><div class="out" id="nHash"></div>
+</div>
+</section>
+
+<section id="pow">
+<p class="eyebrow">03 · SECTION 3.6</p>
+<h2>La preuve de travail</h2>
+<p class="intro">On cherche un nonce tel que l’empreinte, lue avec toReverseHexaNotation, commence par N zéros. Il n’y a pas de raccourci : on essaie les nonces un par un. Chaque zéro en plus demande environ 16 fois plus d’essais.</p>
+<div class="card">
+<div class="row">
+<div><label for="pMsg">message</label><input id="pMsg" class="mono" value="hello world"></div>
+<div><label for="pDiff">préfixe recherché</label>
+<select id="pDiff" class="mono"><option value="0">0</option><option value="00" selected>00</option><option value="000">000</option><option value="0000">0000</option><option value="00000">00000 (quelques secondes)</option></select></div>
+</div>
+<div class="btns"><button id="pGo">Miner</button><button id="pStop" class="alt" disabled>Arrêter</button><button id="pAll" class="alt">testProofOfWork (5 tours)</button></div>
+<div class="status run" id="pStatus"></div>
+<div style="height:10px"></div>
+<div class="k">nonce trouvé (Little-Endian · inversé · décimal)</div><div class="out" id="pNonce">—</div>
+<div class="k">empreinte</div><div class="out" id="pHash">—</div>
+<table id="pTab" hidden><thead><tr><th>préfixe</th><th>nonce (hexa)</th><th>nonce</th><th>essais</th><th>temps</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="cible">
+<p class="eyebrow">04 · SECTIONS 3.7 ET 3.8</p>
+<h2>La cible et l’indice de difficulté</h2>
+<p class="intro">Bitcoin ne compte plus les zéros : l’empreinte doit être inférieure à une cible, codée sous forme compacte dans le champ bits. L’octet de poids fort donne le décalage, les 23 bits de poids faible la valeur.</p>
+<div class="card">
+<div class="row">
+<div><label for="bIn">bits (hexa)</label><input id="bIn" class="mono" value="1d00ffff"></div>
+<div><label for="bPre">exemples</label>
+<select id="bPre" class="mono"><option value="1d00ffff">0x1d00ffff · cible maximale</option><option value="04012345">0x04012345 · exemple de l’article</option><option value="1a44b9f2">0x1a44b9f2 · bloc 125552</option><option value="1b0404cb">0x1b0404cb · cible 0x404CB…</option></select></div>
+</div>
+<div class="k">exposant · mantisse</div><div class="out" id="bParts"></div>
+<div class="k">cible (256 bits)</div><div class="out" id="bTarget"></div>
+<div class="k">indice de difficulté = cible maximale / cible</div><div class="out" id="bDiff"></div>
+<p class="note">L’article lit le signe avec (bits &amp; 0x00800000) &gt;&gt; 24, ce qui donne toujours 0 : ici, le bit de signe est lu avec &gt;&gt; 23.</p>
+</div>
+</section>
+
+<section id="bloc">
+<p class="eyebrow">05 · SECTION 3.10</p>
+<h2>L’en-tête d’un bloc et son double hash</h2>
+<p class="intro">L’en-tête fait 80 octets : version, bloc précédent, racine de Merkle, horodatage, bits et nonce, tous en Little-Endian. Son empreinte est un SHA-256 appliqué deux fois. Ajoutez 1 au nonce : le bloc perd sa preuve de travail.</p>
+<div class="card">
+<div class="row">
+<div><label for="hPre">bloc réel</label><select id="hPre" class="mono"><option value="g">bloc 0 · genesis (3 janv. 2009)</option><option value="b">bloc 125552 (21 mai 2011)</option></select></div>
+<div><label for="hNonce">nonce</label><input id="hNonce" class="mono" type="number" min="0" max="4294967295"></div>
+</div>
+<div class="btns"><button id="hPlus" class="alt">nonce + 1</button><button id="hReset" class="alt">nonce d’origine</button></div>
+<div style="height:14px"></div>
+<div class="k">serializeHeader(header) · 80 octets</div><div class="out" id="hSer"></div>
+<div class="k">hash(hash(header)).toReverseHexaNotation()</div><div class="out" id="hHash"></div>
+<div class="status" id="hStatus"></div>
+</div>
+</section>
+
+<section id="chaine">
+<p class="eyebrow">06 · SECTIONS 4 ET 5</p>
+<h2>La mini-chaîne : falsifier, puis réparer</h2>
+<p class="intro">Quatre blocs liés par leur empreinte (difficulté « 000 »). Modifiez le texte d’un bloc : son empreinte change, il perd sa preuve de travail et le bloc suivant ne pointe plus vers lui. Pour réparer, il faut re-miner ce bloc et tous ceux qui suivent.</p>
+<div class="chain" id="chain"></div>
+<div class="card" style="margin-top:16px">
+<div class="btns"><button id="cFix">Réparer la chaîne</button><button id="cReset" class="alt">Remettre à zéro</button></div>
+<div class="status" id="cStatus"></div>
+</div>
+</section>
+
+<section id="code">
+<p class="eyebrow">CODE SOURCE</p>
+<h2>Lancer le TP avec Node.js</h2>
+<p class="intro">Les deux scripts reprennent les fonctions de l’article, mis à jour pour Node.js 18 et plus (Buffer.from et Buffer.alloc remplacent new Buffer, obsolète).</p>
+<div class="card">
+<div class="out">$ node tp_blockchain.js<br>$ node mini_chaine.js</div>
+<p class="note"><a href="tp_blockchain.js">tp_blockchain.js</a> · <a href="mini_chaine.js">mini_chaine.js</a> · <a href="README.md">README</a></p>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+Sécurité des systèmes d’information · TP blockchain. Code d’après l’article « Introduction à la blockchain » (2016), basé sur l’article de Satoshi Nakamoto et le wiki de bitcoin.org.
+</div></footer>
+
+<script>
+function sha256(m){var K=sha256.K,H=[1779033703,3144134277,1013904242,2773480762,1359893119,2600822924,528734635,1541459225],i,j,n=2,c=0;if(!K){K=sha256.K=[];while(c<64){for(j=2;j*j<=n;j++)if(n%j==0)break;if(j*j>n){K[c++]=(Math.pow(n,1/3)%1)*4294967296|0}n++}}var l=m.length,L=((l+9+63)>>6)<<6,b=new Uint8Array(L);b.set(m);b[l]=128;var bl=l*8;b[L-4]=bl>>>24;b[L-3]=bl>>>16;b[L-2]=bl>>>8;b[L-1]=bl;var w=new Array(64);for(i=0;i<L;i+=64){for(j=0;j<16;j++)w[j]=b[i+4*j]<<24|b[i+4*j+1]<<16|b[i+4*j+2]<<8|b[i+4*j+3];for(j=16;j<64;j++){var x=w[j-15],y=w[j-2];w[j]=(((x>>>7|x<<25)^(x>>>18|x<<14)^x>>>3)+w[j-7]+((y>>>17|y<<15)^(y>>>19|y<<13)^y>>>10)+w[j-16])|0}var a=H[0],B=H[1],C=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];for(j=0;j<64;j++){var t1=h+((e>>>6|e<<26)^(e>>>11|e<<21)^(e>>>25|e<<7))+(e&f^~e&g)+K[j]+w[j]|0,t2=((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10))+(a&B^a&C^B&C)|0;h=g;g=f;f=e;e=d+t1|0;d=C;C=B;B=a;a=t1+t2|0}H[0]=H[0]+a|0;H[1]=H[1]+B|0;H[2]=H[2]+C|0;H[3]=H[3]+d|0;H[4]=H[4]+e|0;H[5]=H[5]+f|0;H[6]=H[6]+g|0;H[7]=H[7]+h|0}var o=new Uint8Array(32);for(i=0;i<8;i++){o[4*i]=H[i]>>>24;o[4*i+1]=H[i]>>>16;o[4*i+2]=H[i]>>>8;o[4*i+3]=H[i]}return o}
+var te=new TextEncoder();
+function $(i){return document.getElementById(i)}
+function hex(u){var s="";for(var i=0;i<u.length;i++)s+=(u[i]<16?"0":"")+u[i].toString(16);return s}
+function rev(u){var s="";for(var i=u.length-1;i>=0;i--)s+=(u[i]<16?"0":"")+u[i].toString(16);return s}
+function le32(n){n=n>>>0;return new Uint8Array([n&255,n>>>8&255,n>>>16&255,n>>>24&255])}
+function cat(){var l=0,i;for(i=0;i<arguments.length;i++)l+=arguments[i].length;var o=new Uint8Array(l),p=0;for(i=0;i<arguments.length;i++){o.set(arguments[i],p);p+=arguments[i].length}return o}
+function fr(x){return String(x).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
+function zeros(h,max){var z=0;while(z<h.length&&h[z]==="0"&&(max===undefined||z<max))z++;return "<b>"+h.slice(0,z)+"</b>"+h.slice(z)}
+
+/* 1 · SHA-256 */
+function upSha(){var m=te.encode($("shaIn").value);$("shaHex").textContent=hex(m)||"(vide)";$("shaOut").textContent=hex(sha256(m))}
+$("shaIn").addEventListener("input",upSha);upSha();
+
+/* 2 · nonce */
+function upNonce(){var n=Math.max(0,Math.min(4294967295,parseInt($("nVal").value||"0",10)||0));var l=le32(n);
+$("nLE").textContent=hex(l)+"   (0x"+n.toString(16).toUpperCase()+" lu à l’envers)";
+$("nHash").textContent=hex(sha256(cat(te.encode($("nMsg").value),l)))}
+$("nMsg").addEventListener("input",upNonce);$("nVal").addEventListener("input",upNonce);upNonce();
+
+/* 3 · preuve de travail */
+var job=null;
+function mine(msg,proof,onStep,onDone){var nonce=0,t0=performance.now(),stop=false,buf=new Uint8Array(msg.length+4);buf.set(msg);
+function step(){if(stop)return;var end=nonce+40000,h;for(;nonce<end;nonce++){var l=le32(nonce);buf.set(l,msg.length);h=rev(sha256(buf));if(h.indexOf(proof)===0){onDone(nonce,h,performance.now()-t0);return}}onStep(nonce);setTimeout(step,0)}
+setTimeout(step,0);return{cancel:function(){stop=true}}}
+function busy(b){$("pGo").disabled=b;$("pAll").disabled=b;$("pStop").disabled=!b}
+function showFound(n,h,p){$("pNonce").textContent=hex(le32(n))+"  ·  "+rev(le32(n))+"  ·  "+fr(n);$("pHash").innerHTML=zeros(h,p.length)}
+$("pGo").onclick=function(){var p=$("pDiff").value,m=te.encode($("pMsg").value);busy(true);$("pStatus").className="status run";
+job=mine(m,p,function(n){$("pStatus").textContent="Recherche… "+fr(n)+" essais"},function(n,h,ms){busy(false);showFound(n,h,p);
+$("pStatus").className="status ok";$("pStatus").textContent="Trouvé après "+fr(n+1)+" essais ("+Math.round(ms)+" ms). Vérification : un seul hash suffit."})};
+$("pStop").onclick=function(){if(job)job.cancel();busy(false);$("pStatus").className="status bad";$("pStatus").textContent="Arrêté."};
+$("pAll").onclick=function(){var m=te.encode($("pMsg").value),tb=$("pTab").querySelector("tbody"),proof="0";tb.innerHTML="";$("pTab").hidden=false;busy(true);
+(function next(){if(proof.length>5){busy(false);$("pStatus").className="status ok";$("pStatus").textContent="testProofOfWork terminé : chaque zéro en plus multiplie l’effort par 16 environ.";return}
+$("pStatus").className="status run";var p=proof;job=mine(m,p,function(n){$("pStatus").textContent="Préfixe « "+p+" » : "+fr(n)+" essais…"},function(n,h,ms){showFound(n,h,p);
+tb.insertAdjacentHTML("beforeend","<tr><td>"+p+"</td><td>"+rev(le32(n))+"</td><td>"+fr(n)+"</td><td>"+fr(n+1)+"</td><td>"+Math.round(ms)+" ms</td></tr>");proof+="0";next()})})()};
+
+/* 4 · cible */
+function bitsToTarget(bits){var e=bits>>>24,m=bits&0x7fffff,s=(bits&0x800000)>>>23;var t=BigInt(m);var sh=8*(e-3);t=sh>=0?t<<BigInt(sh):t>>BigInt(-sh);return s?-t:t}
+var MAXT=bitsToTarget(0x1d00ffff);
+function diff(t){if(t<=0n)return "—";var v=Number(MAXT*100000000n/t)/1e8;return v>1e12?v.toExponential(3).replace(".",",").replace("e+"," × 10^"):v.toLocaleString("fr-FR",{maximumFractionDigits:2})}
+function upBits(){var raw=$("bIn").value.replace(/^0x/i,"").trim(),b=parseInt(raw,16);
+if(!/^[0-9a-f]{1,8}$/i.test(raw)){$("bParts").textContent="bits invalide : 8 chiffres hexa au plus";$("bTarget").textContent="—";$("bDiff").textContent="—";return}
+var e=b>>>24,m=b&0x7fffff,t=bitsToTarget(b);
+$("bParts").textContent="exposant 0x"+e.toString(16)+" ("+e+" octets) · mantisse 0x"+m.toString(16)+" · décalage "+(8*(e-3))+" bits";
+var th=t<0n?"-"+(-t).toString(16):t.toString(16);$("bTarget").innerHTML=th.length<=64?zeros(th.padStart(64,"0")):th;
+$("bDiff").textContent=diff(t)}
+$("bIn").addEventListener("input",upBits);$("bPre").onchange=function(){$("bIn").value=this.value;upBits()};upBits();
+
+/* 5 · en-tête */
+var H={g:{version:1,prev:"0".repeat(64),merkle:"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b",time:1231006505,bits:0x1d00ffff,nonce:2083236893},
+b:{version:1,prev:"00000000000008a3a41b85b8b29ad444def299fee21793cd8b9e567eab02cd81",merkle:"2b12fcf1b09288fcaff797d71e950e71ae42b91e8bdb2304758dfcffc2b620e3",time:1305998791,bits:440711666,nonce:2504433986}};
+function hexToLE256(h){var o=new Uint8Array(32);for(var i=0,j=31;i<64;i+=2,j--)o[j]=parseInt(h.substr(i,2),16);return o}
+function serialize(x,nonce){return cat(le32(x.version),hexToLE256(x.prev),hexToLE256(x.merkle),le32(x.time),le32(x.bits),le32(nonce))}
+function upHead(){var x=H[$("hPre").value],n=parseInt($("hNonce").value||"0",10)>>>0,s=serialize(x,n),h=rev(sha256(sha256(s)));
+$("hSer").textContent=hex(s);$("hHash").innerHTML=zeros(h);
+var ok=BigInt("0x"+h)<=bitsToTarget(x.bits);$("hStatus").className="status "+(ok?"ok":"bad");
+$("hStatus").textContent=ok?"Valide : l’empreinte est inférieure à la cible (bits 0x"+x.bits.toString(16)+").":"Rejeté : l’empreinte dépasse la cible, la preuve de travail est perdue."}
+function resetHead(){$("hNonce").value=H[$("hPre").value].nonce;upHead()}
+$("hPre").onchange=resetHead;$("hNonce").addEventListener("input",upHead);$("hReset").onclick=resetHead;
+$("hPlus").onclick=function(){$("hNonce").value=(parseInt($("hNonce").value||"0",10)+1)>>>0;upHead()};resetHead();
+
+/* 6 · mini-chaîne */
+var D="000",TX=["Bloc genesis","Alice paie 250 à Bob","Bob paie 30 à Carole","Alice paie 15 à Carole"],C=[],mining=-1;
+function calc(b){return hex(sha256(te.encode(b.numero+"|"+b.precedent+"|"+b.donnees+"|"+b.nonce)))}
+function pw(b){return b.hash===calc(b)&&b.hash.indexOf(D)===0}
+function lk(i){return i===0||C[i].precedent===C[i-1].hash}
+function mineSync(b){b.nonce=0;b.hash=calc(b);var t=1;while(b.hash.indexOf(D)!==0){b.nonce++;b.hash=calc(b);t++}return t}
+function resetChain(){C=TX.map(function(d,i){return{numero:i,precedent:"",donnees:d,nonce:0,hash:""}});
+for(var i=0;i<4;i++){C[i].precedent=i?C[i-1].hash:"0".repeat(64);mineSync(C[i])}$("cStatus").className="status ok";$("cStatus").textContent="Chaîne valide ? true · 4 blocs minés.";build()}
+function build(){var h="";for(var i=0;i<4;i++)h+='<div class="blk" id="b'+i+'"><div class="top"><strong>Bloc '+i+'</strong><span class="tag"></span></div>'+
+'<textarea data-i="'+i+'" aria-label="Données du bloc '+i+'">'+C[i].donnees.replace(/</g,"&lt;")+'</textarea><div class="small"></div><button class="alt" data-m="'+i+'">Miner ce bloc</button></div>';
+$("chain").innerHTML=h;
+[].forEach.call(document.querySelectorAll("#chain textarea"),function(t){t.addEventListener("input",function(){var b=C[+t.dataset.i];b.donnees=t.value;b.hash=calc(b);draw()})});
+[].forEach.call(document.querySelectorAll("#chain button"),function(bt){bt.onclick=function(){remine(+bt.dataset.m,+bt.dataset.m)}});draw()}
+function draw(){var all=true;for(var i=0;i<4;i++){var b=C[i],el=$("b"+i),st,cl;
+if(i===mining){cl="run";st="minage…"}else if(!pw(b)){cl="bad";st="preuve absente"}else if(!lk(i)){cl="bad";st="lien cassé"}else{cl="ok";st="valide"}
+if(cl!=="ok")all=false;el.className="blk "+cl;el.querySelector(".tag").textContent=st;
+var z=0;while(z<3&&b.hash[z]==="0")z++;
+el.querySelector(".small").innerHTML="nonce "+fr(b.nonce)+"<br>préc. "+b.precedent.slice(0,16)+"…<br>hash <b>"+b.hash.slice(0,z)+"</b>"+b.hash.slice(z,16)+"…"}
+if(mining<0){$("cStatus").className="status "+(all?"ok":"bad");if(!all)$("cStatus").textContent="Chaîne valide ? false · re-minez le bloc modifié et tous les suivants."}
+return all}
+function lock(on){[].forEach.call(document.querySelectorAll("#chain textarea,#chain button,#cFix,#cReset"),function(e){e.disabled=on})}
+function remine(from,to){var tot=0,i=from;lock(true);
+function nextBlock(){if(i>to){mining=-1;lock(false);var ok=draw();$("cStatus").className="status "+(ok?"ok":"bad");
+$("cStatus").textContent=(ok?"Chaîne valide ? true":"Chaîne valide ? false")+" · "+fr(tot)+" essais de minage.";return}
+var b=C[i];mining=i;b.precedent=i?C[i-1].hash:"0".repeat(64);b.nonce=0;b.hash=calc(b);tot++;var k=0;
+(function tick(){var end=b.nonce+(k++<20?6:90);while(b.hash.indexOf(D)!==0&&b.nonce<end){b.nonce++;b.hash=calc(b);tot++}
+draw();$("cStatus").className="status run";$("cStatus").textContent="Minage du bloc "+i+"… nonce "+fr(b.nonce)+" · "+fr(tot)+" essais";
+if(b.hash.indexOf(D)!==0){setTimeout(tick,25);return}
+i++;setTimeout(nextBlock,500)})()}
+nextBlock()}
+$("cFix").onclick=function(){var f=-1;for(var i=0;i<4;i++)if(!pw(C[i])||!lk(i)){f=i;break}if(f<0){$("cStatus").textContent="La chaîne est déjà valide.";return}remine(f,3)};
+$("cReset").onclick=resetChain;resetChain();
+</script>
+</body>
+</html>
